@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>CineVault — Películas y series</title>
+    <meta
+      name="description"
+      content="Organiza tus películas y series en listas de pendientes, viendo y vistas con seguimiento de episodios, valoraciones y notas."
+    />
+    <meta name="theme-color" content="#0a0c12" id="theme-color-meta" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CineVault" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Ir al contenido principal</a>
+
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2.5" y="4" width="19" height="16" rx="2.5" />
+              <path d="M7 4v16M17 4v16M2.5 9h4.5M17 9h4.5M2.5 15h4.5M17 15h4.5" />
+              <polygon points="10.2,9.2 14.8,12 10.2,14.8" fill="currentColor" stroke="none" />
+            </svg>
+          </div>
+          <div>
+            <span class="brand__name">CineVault</span>
+            <span class="brand__tagline">Tu watchlist personal</span>
+          </div>
+        </div>
+
+        <label class="search-box" aria-label="Buscar películas o series">
+          <svg class="search-box__icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            enterkeyhint="search"
+            placeholder="Buscar título, director, género..."
+            autocomplete="off"
+          />
+          <kbd class="search-box__kbd" aria-hidden="true">/</kbd>
+        </label>
+
+        <div class="topbar__actions">
+          <div class="data-menu">
+            <button
+              type="button"
+              id="btn-export"
+              class="btn btn--ghost btn--icon"
+              title="Exportar copia JSON"
+              aria-label="Exportar copia JSON"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="btn-import"
+              class="btn btn--ghost btn--icon"
+              title="Importar JSON"
+              aria-label="Importar JSON"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </button>
+            <input id="import-file-input" type="file" accept="application/json,.json" hidden />
+            <button
+              type="button"
+              id="btn-theme"
+              class="btn btn--ghost btn--icon"
+              title="Cambiar tema claro/oscuro"
+              aria-label="Cambiar tema claro/oscuro"
+            >
+              <svg id="theme-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" id="btn-add" class="btn btn--primary topbar__add-btn">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+            </svg>
+            <span>Añadir título</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container main-layout">
+      <!-- Stats strip -->
+      <section class="stats-grid" aria-label="Resumen de tu biblioteca">
+        <article class="stat-card">
+          <span class="stat-card__label">En biblioteca</span>
+          <strong id="stat-total" class="stat-card__value">0</strong>
+        </article>
+        <article class="stat-card stat-card--watching">
+          <span class="stat-card__label">Viendo</span>
+          <strong id="stat-watching" class="stat-card__value">0</strong>
+        </article>
+        <article class="stat-card stat-card--pending">
+          <span class="stat-card__label">Pendientes</span>
+          <strong id="stat-pending" class="stat-card__value">0</strong>
+        </article>
+        <article class="stat-card stat-card--watched">
+          <span class="stat-card__label">Vistas</span>
+          <strong id="stat-watched" class="stat-card__value">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-card__label">Episodios</span>
+          <strong id="stat-episodes" class="stat-card__value">0</strong>
+        </article>
+        <article class="stat-card stat-card--rating">
+          <span class="stat-card__label">Nota media</span>
+          <strong id="stat-rating" class="stat-card__value">—</strong>
+        </article>
+      </section>
+
+      <!-- Filters & tabs -->
+      <section class="controls" aria-label="Filtros y ordenación">
+        <div class="status-tabs" role="tablist" aria-label="Filtrar por lista">
+          <button type="button" class="tab is-active" role="tab" aria-selected="true" data-status="all">
+            Todos <span class="tab__count" data-count="all">0</span>
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-status="watching">
+            Viendo <span class="tab__count" data-count="watching">0</span>
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-status="pending">
+            Pendientes <span class="tab__count" data-count="pending">0</span>
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-status="watched">
+            Vistas <span class="tab__count" data-count="watched">0</span>
+          </button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-status="favorites">
+            Favoritos <span class="tab__count" data-count="favorites">0</span>
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-row__primary">
+            <div class="segmented" role="group" aria-label="Filtrar por tipo">
+              <button type="button" class="segmented__btn is-active" data-type="all">Todo</button>
+              <button type="button" class="segmented__btn" data-type="movie">Películas</button>
+              <button type="button" class="segmented__btn" data-type="series">Series</button>
+            </div>
+
+            <button
+              type="button"
+              id="btn-mobile-fav-filter"
+              class="fav-chip"
+              aria-pressed="false"
+            >
+              ♥ Favoritos
+            </button>
+          </div>
+
+          <div class="select-group">
+            <select id="filter-genre" class="select" aria-label="Filtrar por género">
+              <option value="all">Género</option>
+            </select>
+
+            <select id="filter-platform" class="select" aria-label="Filtrar por plataforma">
+              <option value="all">Plataforma</option>
+            </select>
+
+            <select id="sort-select" class="select" aria-label="Ordenar títulos">
+              <option value="updated">Recientes</option>
+              <option value="rating">Mejor nota</option>
+              <option value="title">Título (A–Z)</option>
+              <option value="year">Más nuevos</option>
+              <option value="progress">Progreso</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active results info -->
+      <div class="results-bar">
+        <p id="results-summary" class="results-bar__text" aria-live="polite"></p>
+        <div class="results-bar__actions">
+          <button type="button" id="btn-clear-filters" class="btn-link" hidden>Limpiar filtros</button>
+          <button type="button" id="btn-reset-demo" class="btn-link btn-link--muted">Restaurar demo</button>
+        </div>
+      </div>
+
+      <!-- Cards grid -->
+      <section id="cards-grid" class="cards-grid" aria-label="Lista de películas y series"></section>
+
+      <!-- Empty state -->
+      <section id="empty-state" class="empty-state" hidden>
+        <div class="empty-state__icon" aria-hidden="true">🎬</div>
+        <h2 class="empty-state__title">No hay títulos que coincidan</h2>
+        <p class="empty-state__text">
+          Prueba cambiando los filtros de búsqueda o añade una nueva película o serie a tu colección.
+        </p>
+        <div class="empty-state__actions">
+          <button type="button" id="btn-empty-reset" class="btn btn--secondary">Limpiar filtros</button>
+          <button type="button" id="btn-empty-add" class="btn btn--primary">Añadir título</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navegación principal móvil">
+      <button type="button" class="bottom-nav__item is-active" data-nav-status="all">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+        <span>Inicio</span>
+      </button>
+
+      <button type="button" class="bottom-nav__item" data-nav-status="watching">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polygon points="6,4 20,12 6,20" />
+        </svg>
+        <span>Viendo</span>
+      </button>
+
+      <button type="button" id="btn-mobile-add" class="bottom-nav__fab" aria-label="Añadir película o serie">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <button type="button" class="bottom-nav__item" data-nav-status="pending">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
+        <span>Pendientes</span>
+      </button>
+
+      <button type="button" class="bottom-nav__item" data-nav-status="watched">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Vistas</span>
+      </button>
+    </nav>
+
+    <!-- Detail Dialog -->
+    <dialog id="detail-dialog" class="dialog dialog--detail" closedby="any" aria-labelledby="detail-title">
+      <div class="dialog__surface">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <button type="button" class="dialog__close" data-close-dialog aria-label="Cerrar ventana">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <div class="detail-layout">
+          <div class="detail-poster-col">
+            <img id="detail-poster" class="detail-poster" alt="" />
+            <button type="button" id="detail-fav-btn" class="btn btn--secondary btn--full">
+              ♥ Favorito
+            </button>
+          </div>
+
+          <div class="detail-info-col">
+            <div class="detail-badges" id="detail-badges"></div>
+            <h2 id="detail-title" class="detail-title"></h2>
+            <p id="detail-meta" class="detail-meta"></p>
+            <p id="detail-synopsis" class="detail-synopsis"></p>
+
+            <div class="detail-block">
+              <span class="detail-block__label">Estado en tu watchlist</span>
+              <div class="status-pills" id="detail-status-pills">
+                <button type="button" class="pill" data-detail-status="pending">Pendiente</button>
+                <button type="button" class="pill" data-detail-status="watching">Viendo</button>
+                <button type="button" class="pill" data-detail-status="watched">Vista</button>
+              </div>
+            </div>
+
+            <div class="detail-block" id="detail-progress-block" hidden>
+              <div class="detail-progress-header">
+                <span class="detail-block__label">Progreso de episodios</span>
+                <span id="detail-progress-label" class="detail-progress-label"></span>
+              </div>
+              <div class="progress-track progress-track--lg">
+                <div id="detail-progress-fill" class="progress-fill"></div>
+              </div>
+              <div class="episode-controls">
+                <button type="button" id="detail-ep-minus" class="btn btn--secondary btn--sm">−1 Ep</button>
+                <button type="button" id="detail-ep-plus" class="btn btn--primary btn--sm">+1 Episodio visto</button>
+                <button type="button" id="detail-ep-complete" class="btn btn--ghost btn--sm">Completar serie</button>
+              </div>
+            </div>
+
+            <div class="detail-block">
+              <span class="detail-block__label">Tu valoración</span>
+              <div class="star-picker" id="detail-stars" role="radiogroup" aria-label="Valoración de 1 a 5 estrellas"></div>
+            </div>
+
+            <div class="detail-block">
+              <label for="detail-notes" class="detail-block__label">Notas personales</label>
+              <textarea
+                id="detail-notes"
+                class="textarea"
+                rows="3"
+                placeholder="Escribe tus impresiones, por qué capítulo vas o quién te la recomendó..."
+              ></textarea>
+              <div class="detail-notes-actions">
+                <button type="button" id="detail-save-notes" class="btn btn--secondary btn--sm">Guardar notas</button>
+              </div>
+            </div>
+
+            <div class="detail-footer">
+              <button type="button" id="detail-edit-btn" class="btn btn--secondary">Editar ficha</button>
+              <button type="button" id="detail-delete-btn" class="btn btn--danger-ghost">Eliminar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Add / Edit Form Dialog -->
+    <dialog id="form-dialog" class="dialog dialog--form" closedby="any" aria-labelledby="form-dialog-title">
+      <div class="dialog__surface">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="dialog__header">
+          <h2 id="form-dialog-title">Añadir película o serie</h2>
+          <button type="button" class="dialog__close dialog__close--inline" data-close-dialog aria-label="Cerrar formulario">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="item-form" class="form-grid">
+          <input type="hidden" id="field-id" name="id" />
+
+          <div class="field field--full">
+            <label for="field-title">Título *</label>
+            <input id="field-title" name="title" type="text" required maxlength="120" placeholder="Ej. Interstellar, Breaking Bad..." />
+          </div>
+
+          <div class="field">
+            <label for="field-type">Tipo</label>
+            <select id="field-type" name="type">
+              <option value="movie">Película</option>
+              <option value="series">Serie</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="field-status">Estado</label>
+            <select id="field-status" name="status">
+              <option value="pending">Pendiente</option>
+              <option value="watching">Viendo</option>
+              <option value="watched">Vista</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="field-year">Año</label>
+            <input id="field-year" name="year" type="number" inputmode="numeric" min="1900" max="2100" required />
+          </div>
+
+          <div class="field">
+            <label for="field-genre">Género</label>
+            <select id="field-genre" name="genre"></select>
+          </div>
+
+          <div class="field">
+            <label for="field-platform">Plataforma</label>
+            <select id="field-platform" name="platform"></select>
+          </div>
+
+          <div class="field">
+            <label for="field-creator">Director / Creador</label>
+            <input id="field-creator" name="creator" type="text" maxlength="80" placeholder="Ej. Denis Villeneuve" />
+          </div>
+
+          <div class="field" id="movie-only-fields">
+            <label for="field-runtime">Duración</label>
+            <input id="field-runtime" name="runtime" type="text" maxlength="20" placeholder="Ej. 2h 15m" />
+          </div>
+
+          <div class="field">
+            <label for="field-rating">Valoración (0–5)</label>
+            <select id="field-rating" name="rating">
+              <option value="0">Sin valorar</option>
+              <option value="1">★ 1 — Floja</option>
+              <option value="2">★★ 2 — Pasable</option>
+              <option value="3">★★★ 3 — Buena</option>
+              <option value="4">★★★★ 4 — Muy buena</option>
+              <option value="5">★★★★★ 5 — Obra maestra</option>
+            </select>
+          </div>
+
+          <!-- Series-specific fields -->
+          <div id="series-only-fields" class="series-fieldset field--full" hidden>
+            <div class="field">
+              <label for="field-total-seasons">Temporadas</label>
+              <input id="field-total-seasons" name="totalSeasons" type="number" inputmode="numeric" min="1" max="50" value="1" />
+            </div>
+            <div class="field">
+              <label for="field-eps-per-season">Eps / temp.</label>
+              <input id="field-eps-per-season" name="episodesPerSeason" type="number" inputmode="numeric" min="1" max="200" value="10" />
+            </div>
+            <div class="field">
+              <label for="field-total-episodes">Total eps</label>
+              <input id="field-total-episodes" name="totalEpisodes" type="number" inputmode="numeric" min="1" max="2000" value="10" />
+            </div>
+            <div class="field">
+              <label for="field-watched-episodes">Eps vistos</label>
+              <input id="field-watched-episodes" name="watchedEpisodes" type="number" inputmode="numeric" min="0" max="2000" value="0" />
+            </div>
+          </div>
+
+          <div class="field field--full">
+            <label for="field-poster-url">URL de póster (opcional)</label>
+            <input
+              id="field-poster-url"
+              name="posterUrl"
+              type="url"
+              placeholder="https://... (si lo dejas vacío se genera portada automática)"
+            />
+          </div>
+
+          <div class="field field--full">
+            <label for="field-synopsis">Sinopsis</label>
+            <textarea id="field-synopsis" name="synopsis" rows="2" placeholder="Breve descripción de la trama..."></textarea>
+          </div>
+
+          <div class="field field--full">
+            <label for="field-notes">Notas personales</label>
+            <textarea id="field-notes" name="notes" rows="2" placeholder="Comentarios, recomendaciones o recordatorios..."></textarea>
+          </div>
+
+          <label class="checkbox-field field--full">
+            <input id="field-favorite" name="favorite" type="checkbox" />
+            <span>Marcar como favorito</span>
+          </label>
+
+          <div class="dialog__footer field--full">
+            <button type="button" class="btn btn--ghost" data-close-dialog>Cancelar</button>
+            <button type="submit" id="form-submit-btn" class="btn btn--primary">Guardar título</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- Confirm Dialog -->
+    <dialog id="confirm-dialog" class="dialog dialog--confirm" closedby="any" aria-labelledby="confirm-title">
+      <div class="dialog__surface">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <h2 id="confirm-title" class="confirm-title">¿Confirmar acción?</h2>
+        <p id="confirm-message" class="confirm-message"></p>
+        <div class="dialog__footer">
+          <button type="button" class="btn btn--ghost" data-close-dialog>Cancelar</button>
+          <button type="button" id="confirm-accept-btn" class="btn btn--danger">Confirmar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
